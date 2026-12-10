@@ -9,6 +9,10 @@ function ambilKategori(mysqli $koneksi): array
         "SELECT id, nama FROM kategori ORDER BY nama"
     );
 
+    if ($hasil === false) {
+        throw new mysqli_sql_exception(mysqli_error($koneksi));
+    }
+
     $daftar = [];
 
     while ($baris = mysqli_fetch_assoc($hasil)) {
@@ -24,12 +28,12 @@ function ambilBuku(
     mysqli $koneksi,
     int $kategoriId = 0,
     string $kunci = ""
-): array
-{
+): array {
     $pola = "%" . $kunci . "%";
 
     $sql = "SELECT b.id, b.judul, b.penulis, b.tahun,
-                   b.stok, k.nama AS kategori
+                   b.stok, b.waktu_diubah,
+                   k.nama AS kategori
             FROM buku b
             JOIN kategori k ON k.id = b.kategori_id
             WHERE (? = 0 OR b.kategori_id = ?)
@@ -57,6 +61,8 @@ function ambilBuku(
         $daftar[] = $baris;
     }
 
+    mysqli_stmt_close($stmt);
+
     return $daftar;
 }
 
@@ -70,6 +76,10 @@ function ambilRingkasan(mysqli $koneksi): array
                 COALESCE(SUM(stok), 0) AS stok
          FROM buku"
     );
+
+    if ($hasil === false) {
+        throw new mysqli_sql_exception(mysqli_error($koneksi));
+    }
 
     return mysqli_fetch_assoc($hasil);
 }
@@ -126,8 +136,7 @@ function tokenSah(): bool
 function ambilBukuSatu(
     mysqli $koneksi,
     int $id
-): array|false
-{
+): array|false {
     $stmt = mysqli_prepare(
         $koneksi,
         "SELECT id, judul, penulis, kategori_id, tahun, stok
@@ -139,7 +148,10 @@ function ambilBukuSatu(
 
     mysqli_stmt_execute($stmt);
 
-    return mysqli_fetch_assoc(
-        mysqli_stmt_get_result($stmt)
-    );
+    $hasil = mysqli_stmt_get_result($stmt);
+    $buku = mysqli_fetch_assoc($hasil);
+
+    mysqli_stmt_close($stmt);
+
+    return $buku;
 }

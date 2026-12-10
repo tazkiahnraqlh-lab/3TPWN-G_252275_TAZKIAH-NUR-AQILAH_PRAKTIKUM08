@@ -9,7 +9,7 @@ $kategoriTerpilih = (int) ($_GET["kategori"] ?? 0);
 $kunci = trim($_GET["cari"] ?? "");
 $pesan = "";
 
-// TAMBAHAN MODUL 8: Daftar putih pesan status
+// Daftar putih pesan status Modul 8
 $status = $_GET["status"] ?? "";
 
 $teksStatus = [
@@ -48,6 +48,7 @@ require __DIR__ . "/partials/header.php";
 
     <p class="ringkas">
         Menampilkan <?= count($buku) ?> judul
+
         <?php if ($kunci !== ""): ?>
             untuk pencarian "<?= htmlspecialchars($kunci) ?>"
         <?php endif; ?>
@@ -59,13 +60,14 @@ require __DIR__ . "/partials/header.php";
         <?php endif; ?>
     </p>
 
+    <!-- Pesan jika katalog gagal dimuat -->
     <?php if ($pesan !== ""): ?>
         <p class="pesan-error">
             <?= htmlspecialchars($pesan) ?>
         </p>
     <?php endif; ?>
 
-    <!-- TAMBAHAN MODUL 8: Pesan status -->
+    <!-- Pesan status dari daftar putih -->
     <?php if ($pesanStatus !== ""): ?>
         <p class="<?= htmlspecialchars($kelasPesan) ?>">
             <?= htmlspecialchars($pesanStatus) ?>
@@ -76,6 +78,7 @@ require __DIR__ . "/partials/header.php";
         <p class="ringkas">Buku tidak ditemukan.</p>
 
     <?php else: ?>
+
         <table class="tabel-data">
             <caption>Koleksi <?= NAMA_APLIKASI ?></caption>
 
@@ -86,8 +89,7 @@ require __DIR__ . "/partials/header.php";
                     <th scope="col">Kategori</th>
                     <th scope="col">Tahun</th>
                     <th scope="col">Stok</th>
-
-                    <!-- TAMBAHAN MODUL 8 -->
+                    <th scope="col">Waktu Diubah</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
@@ -107,58 +109,50 @@ require __DIR__ . "/partials/header.php";
                             <?= htmlspecialchars($b["kategori"]) ?>
                         </td>
 
-                        <td><?= $b["tahun"] ?></td>
+                        <td>
+                            <?= (int) $b["tahun"] ?>
+                        </td>
 
                         <td>
-                            <?= $b["stok"] ?> ·
+                            <?= (int) $b["stok"] ?> ·
                             <?= labelStok((int) $b["stok"]) ?>
                         </td>
 
-                        <!-- TAMBAHAN MODUL 8: Tombol Ubah dan Hapus -->
-                        
-<td class="aksi">
-    <div class="aksi-tombol">
+                        <!-- Kolom waktu diubah -->
+                        <td>
+                            <?= htmlspecialchars($b["waktu_diubah"] ?? "-") ?>
+                        </td>
 
-        <a href="ubah.php?id=<?= (int) $b["id"] ?>">
-            Ubah
-        </a>
+                        <!-- Tombol aksi -->
+                        <td class="aksi">
+                            <div class="aksi-tombol">
 
-        <form
-            action="hapus.php"
-            method="post"
-            class="form-hapus"
-        >
-            <input
-                type="hidden"
-                name="id"
-                value="<?= (int) $b["id"] ?>"
-            >
+                                <a href="ubah.php?id=<?= (int) $b["id"] ?>">
+                                    Ubah
+                                </a>
 
-            <input
-                type="hidden"
-                name="token"
-                value="<?= htmlspecialchars(tokenCsrf()) ?>"
-            >
+                                <!-- Menuju halaman konfirmasi hapus -->
+                                <a
+                                    href="hapus.php?id=<?= (int) $b["id"] ?>"
+                                    class="tombol-bahaya"
+                                >
+                                    Hapus
+                                </a>
 
-            <button type="submit" class="tombol-bahaya">
-                Hapus
-            </button>
-        </form>
-
-    </div>
-</td>
-
-
+                            </div>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
+
     <?php endif; ?>
 </main>
 
 <?php
 require __DIR__ . "/partials/sidebar.php";
 ?>
+
 </div>
 </body>
 </html>

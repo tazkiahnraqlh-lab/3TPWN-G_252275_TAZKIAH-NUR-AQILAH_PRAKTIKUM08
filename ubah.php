@@ -61,6 +61,43 @@ if (isset($_POST["simpan"])) {
         $errors[] = "Stok tidak boleh bernilai negatif.";
     }
 
+    // ==================================
+    // TAMBAHAN: VALIDASI JUMLAH PINJAMAN
+    // ==================================
+
+    if (!$errors) {
+
+        $stmtPinjaman = mysqli_prepare(
+            $koneksi,
+            "SELECT COALESCE(SUM(jumlah), 0) AS total_pinjam
+             FROM peminjaman
+             WHERE buku_id = ?
+               AND status = 'dipinjam'"
+        );
+
+        mysqli_stmt_bind_param(
+            $stmtPinjaman,
+            "i",
+            $id
+        );
+
+        mysqli_stmt_execute($stmtPinjaman);
+
+        $hasilPinjaman = mysqli_fetch_assoc(
+            mysqli_stmt_get_result($stmtPinjaman)
+        );
+
+        $jumlahPinjaman = (int) $hasilPinjaman["total_pinjam"];
+
+        if ($isian["stok"] < $jumlahPinjaman) {
+            $errors[] = "Stok tidak boleh lebih kecil dari jumlah buku yang sedang dipinjam (" . $jumlahPinjaman . " buku).";
+        }
+    }
+
+    // ==================================
+    // PROSES UPDATE BUKU
+    // ==================================
+
     if (!$errors) {
 
         $stmt = mysqli_prepare(
@@ -193,4 +230,8 @@ require __DIR__ . "/partials/header.php";
 </main>
 
 <?php
+require __DIR__ . "/partials/sidebar.php";
 ?>
+</div>
+</body>
+</html>
