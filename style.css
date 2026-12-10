@@ -966,7 +966,19 @@ ul.pesan-error {
 .tabel-data td a:hover {
     text-decoration: underline;
 }
+
 .form-hapus {
     display: inline-block;
     vertical-align: middle;
+}
+
+/* Tombol Hapus berwarna merah */
+.form-hapus button.tombol-bahaya {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+}
+
+.form-hapus button.tombol-bahaya:hover {
+    background-color: #b91c1c;
 }
